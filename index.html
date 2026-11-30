@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="uz" data-theme="light">
+<html lang="uz" data-theme="light" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Brauzerlar (Chrome, Safari, Yandex) saytni avtomatik inglizchaga tarjima qilishini to'xtatish -->
+  <meta name="google" content="notranslate">
+  <meta name="googlebot" content="notranslate">
+  <meta http-equiv="Content-Language" content="uz">
   <title>98 - maktab testlar platformasi</title>
   <style>
     :root {
@@ -2342,16 +2346,8 @@
           alert("Noto'g'ri parol! Ruxsat etilmagan kirish taqiqlanadi.");
         }
       } catch (err) {
-        // Fallback for older browsers
-        if (val === '564387243') {
-          isAdminLoggedIn = true;
-          sessionStorage.setItem('m_is_admin', 'true');
-          closeAdminPasswordModal();
-          navigate('admin');
-          renderAdminDashboard();
-        } else {
-          alert("Noto'g'ri parol!");
-        }
+        console.error("Crypto error:", err);
+        alert("Xavfsizlik tekshiruvida xatolik yuz berdi!");
       }
     }
 
