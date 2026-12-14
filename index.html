@@ -1985,7 +1985,19 @@
       e.preventDefault();
       const role = document.getElementById('reg-role').value;
       const enteredName = document.getElementById('reg-name').value.trim();
-      if (role === 'student' && !ALLOWED_STUDENTS_NORM.has(normalizeStudentName(enteredName))) {
+      function isStudentInAllowedList(name) {
+        const norm = normalizeStudentName(name);
+        if (!norm) return false;
+        if (ALLOWED_STUDENTS_NORM.has(norm)) return true;
+        const parts = norm.split(' ').filter(Boolean);
+        if (parts.length < 2) return false;
+        for (const allowedNorm of ALLOWED_STUDENTS_NORM) {
+          const allowedParts = allowedNorm.split(' ').filter(Boolean);
+          if (parts.every(p => allowedParts.includes(p))) return true;
+        }
+        return false;
+      }
+      if (role === 'student' && !isStudentInAllowedList(enteredName)) {
         alert("Kechirasiz! Siz 98-maktab o'quvchilari ro'yxatida topilmadingiz. Faqat ro'yxatdagi o'quvchilar ro'yxatdan o'tishi mumkin.");
         return;
       }
