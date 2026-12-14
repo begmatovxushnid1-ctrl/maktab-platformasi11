@@ -2732,7 +2732,8 @@
       document.getElementById('admin-stat-active').innerText = totalActiveNow;
       document.getElementById('admin-stat-users').innerText = totalUsers;
       document.getElementById('admin-stat-teachers').innerText = totalTeachers;
-      document.getElementById('admin-stat-students').innerText = totalStudents;
+      const enteredStudents = allRegisteredUsers.filter(u => u.role !== 'teacher' && u.registeredAt !== "Ro'yxatda").length;
+      document.getElementById('admin-stat-students').innerText = enteredStudents + ' / ' + ALLOWED_STUDENTS.length;
       document.getElementById('admin-stat-tests').innerText = totalTestsDone;
 
       document.getElementById('admin-cnt-active').innerText = totalActiveNow;
