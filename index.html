@@ -1284,6 +1284,15 @@
 
         <div>
           <label>Sizning Telegram Chat ID (yoki guruh ID):</label>
+          
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border);">
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">🔥 Firebase Cloud Baza URL (Barcha telefonlardan natijalarni ko'rish):</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="fb-input-url" placeholder="https://loyiha-nomi-default-rtdb.firebaseio.com" style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px;">
+              <button onclick="saveFirebaseUrl()" class="btn btn-primary" style="padding: 8px 14px; font-size: 12px;">💾 Saqlash</button>
+            </div>
+          </div>
+    
           <input type="text" id="tg-input-chatid" placeholder="Masalan: 123456789" style="font-family: monospace; font-size: 13px;">
         </div>
 
@@ -1391,6 +1400,86 @@
     };
 
     const DATA_VERSION = 'v8_fresh_leaderboard_and_live_students_v1_clean_v2';
+
+    const DEFAULT_FIREBASE_URL = '';
+    function getFirebaseUrl() {
+      return (localStorage.getItem('m_firebase_url') || DEFAULT_FIREBASE_URL).replace(/\/+$/, '');
+    }
+    async function fbPush(node, item) {
+      const url = getFirebaseUrl();
+      if (!url) return;
+      try {
+        await fetch(`${url}/${node}.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        });
+      } catch (e) { console.warn('Firebase push error:', e); }
+    }
+    async function fbFetchAll() {
+      const url = getFirebaseUrl();
+      if (!url) return;
+      try {
+        const [usersRes, actRes] = await Promise.all([
+          fetch(`${url}/registeredUsers.json`),
+          fetch(`${url}/testActivities.json`)
+        ]);
+        if (usersRes.ok) {
+          const uData = await usersRes.json();
+          if (uData && typeof uData === 'object') {
+            const remoteUsers = Object.values(uData);
+            const existingIds = new Set(allRegisteredUsers.map(u => u.id));
+            let changed = false;
+            remoteUsers.forEach(ru => {
+              if (ru && ru.id && !existingIds.has(ru.id)) {
+                allRegisteredUsers.unshift(ru);
+                existingIds.add(ru.id);
+                changed = true;
+              }
+            });
+            if (changed) localStorage.setItem('m_registered_users', JSON.stringify(allRegisteredUsers));
+      fbPush('registeredUsers', student);
+          }
+        }
+        if (actRes.ok) {
+          const aData = await actRes.json();
+          if (aData && typeof aData === 'object') {
+            const remoteActs = Object.values(aData);
+            const existingActIds = new Set(allTestActivities.map(a => a.id));
+            const existingLbIds = new Set(leaderboard.map(a => a.id));
+            let changed = false;
+            remoteActs.forEach(ra => {
+              if (ra && ra.id) {
+                if (!existingActIds.has(ra.id)) {
+                  allTestActivities.unshift(ra);
+                  existingActIds.add(ra.id);
+                  changed = true;
+                }
+                if (!existingLbIds.has(ra.id)) {
+                  leaderboard.unshift(ra);
+                  existingLbIds.add(ra.id);
+                  changed = true;
+                }
+              }
+            });
+            if (changed) {
+              localStorage.setItem('m_test_activities', JSON.stringify(allTestActivities));
+      fbPush('testActivities', testRecord);
+              localStorage.setItem('m_leaderboard', JSON.stringify(leaderboard));
+            }
+          }
+        }
+      } catch (e) { console.warn('Firebase fetch error:', e); }
+    }
+    function saveFirebaseUrl() {
+      const inp = document.getElementById('fb-input-url');
+      if (!inp) return;
+      const val = inp.value.trim().replace(/\/+$/, '');
+      localStorage.setItem('m_firebase_url', val);
+      alert(val ? "✅ Firebase Cloud Baza ulandi! Endi barcha telefonlardan ma'lumotlar keladi." : "Firebase URL o'chirildi.");
+      fbFetchAll().then(() => { renderAdminDashboard(); });
+    }
+
     let storedVersion = localStorage.getItem('m_tests_version');
     let allTests = DEFAULT_TESTS;
     if (storedVersion === DATA_VERSION) {
@@ -2457,6 +2546,7 @@
     }
 
     function renderLeaderboardPage() {
+      fbFetchAll().catch(()=>{});
       const tbl = document.getElementById('lb-table');
       if (lbTab === 'classes') {
         const stats = {};
@@ -2750,6 +2840,7 @@
     }
 
     function renderAdminDashboard() {
+      fbFetchAll().catch(()=>{});
       // Clean up stale active sessions (older than 2 hours)
       const nowTs = Date.now();
       const activeList = Object.values(activeTestSessions).filter(s => (nowTs - s.timestamp) < 7200000);
