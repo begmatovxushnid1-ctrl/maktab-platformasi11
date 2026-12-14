@@ -826,7 +826,6 @@
         <button onclick="navigate('home')" id="nav-home" class="nav-btn active">🏠 Asosiy</button>
         <button onclick="navigate('tests')" id="nav-tests" class="nav-btn">📝 Testlar</button>
         <button onclick="navigate('leaderboard')" id="nav-leaderboard" class="nav-btn">🏆 Reyting</button>
-        <button onclick="navigate('create-test')" id="nav-create-test" class="nav-btn">➕ Test Tuzish</button>
         <button onclick="openAdminPortal()" id="nav-admin" class="nav-btn" style="color: var(--danger);"><span style="background: var(--danger-soft); padding: 2px 7px; border-radius: 6px; font-size: 11px;">🔒 Admin</span></button>
       </nav>
 
@@ -1391,7 +1390,7 @@
       adminUsername: ''
     };
 
-    const DATA_VERSION = 'v8_fresh_leaderboard_and_live_students_v1';
+    const DATA_VERSION = 'v8_fresh_leaderboard_and_live_students_v1_clean_v2';
     let storedVersion = localStorage.getItem('m_tests_version');
     let allTests = DEFAULT_TESTS;
     if (storedVersion === DATA_VERSION) {
@@ -1407,17 +1406,7 @@
     }
 
     let student = JSON.parse(localStorage.getItem('m_student') || 'null');
-    const DEFAULT_LEADERBOARD_DEMO = [
-      { id: 'lb_1', testTitle: "10-sinf: Matematika testi (98-maktab)", role: 'student', grade: 10, studentName: "Jasur Aliyev", subjectName: "Matematika", school: "98-maktab", classLetter: "A", score: 15, totalQuestions: 15, percentage: 100, completedAt: "20.11.2026", timeSpent: "11m 24s" },
-      { id: 'lb_2', testTitle: "9-sinf: Fizika testi (98-maktab)", role: 'student', grade: 9, studentName: "Madina Karimova", subjectName: "Fizika", school: "98-maktab", classLetter: "B", score: 14, totalQuestions: 15, percentage: 93, completedAt: "20.11.2026", timeSpent: "13m 40s" },
-      { id: 'lb_3', testTitle: "11-sinf: Ona tili testi (98-maktab)", role: 'student', grade: 11, studentName: "Bobur Mirzayev", subjectName: "Ona tili", school: "98-maktab", classLetter: "A", score: 14, totalQuestions: 15, percentage: 93, completedAt: "20.11.2026", timeSpent: "12m 15s" },
-      { id: 'lb_4', testTitle: "7-sinf: Ingliz tili testi (98-maktab)", role: 'student', grade: 7, studentName: "Shahzoda Rahimova", subjectName: "Ingliz tili", school: "98-maktab", classLetter: "V", score: 13, totalQuestions: 15, percentage: 87, completedAt: "20.11.2026", timeSpent: "14m 10s" },
-      { id: 'lb_5', testTitle: "8-sinf: Kimyo testi (98-maktab)", role: 'student', grade: 8, studentName: "Sardor Yusupov", subjectName: "Kimyo", school: "98-maktab", classLetter: "A", score: 13, totalQuestions: 15, percentage: 87, completedAt: "20.11.2026", timeSpent: "15m 02s" },
-      { id: 'lb_6', testTitle: "6-sinf: Tarix testi (98-maktab)", role: 'student', grade: 6, studentName: "Diyora Saidova", subjectName: "Tarix", school: "98-maktab", classLetter: "B", score: 12, totalQuestions: 15, percentage: 80, completedAt: "19.11.2026", timeSpent: "10m 50s" },
-      { id: 'lb_7', testTitle: "5-sinf: Matematika testi (98-maktab)", role: 'student', grade: 5, studentName: "Azizbek Normatov", subjectName: "Matematika", school: "98-maktab", classLetter: "A", score: 12, totalQuestions: 15, percentage: 80, completedAt: "19.11.2026", timeSpent: "12m 30s" },
-      { id: 'lb_8', testTitle: "O'qituvchilar Attestatsiyasi: Matematika", role: 'teacher', grade: 12, studentName: "Gulnoza Xamidova", subjectName: "Matematika", school: "98-maktab", classLetter: "O'qituvchi", score: 20, totalQuestions: 20, percentage: 100, completedAt: "20.11.2026", timeSpent: "25m 12s" },
-      { id: 'lb_9', testTitle: "O'qituvchilar Attestatsiyasi: Fizika", role: 'teacher', grade: 12, studentName: "Rustam Qodirov", subjectName: "Fizika", school: "98-maktab", classLetter: "O'qituvchi", score: 19, totalQuestions: 20, percentage: 95, completedAt: "19.11.2026", timeSpent: "28m 45s" }
-    ];
+    const DEFAULT_LEADERBOARD_DEMO = [];
 
     const DEFAULT_USERS_DEMO = [
       { id: 'u_std_1', role: 'student', name: "ШЕРБОБОЕВА ШАХЗОДА СОИБ ҚИЗИ", grade: 1, letter: "", subjectId: '', subjectName: 'Umumiy', school: "98-maktab", phone: "", registeredAt: "Ro'yxatda" },
@@ -1815,47 +1804,7 @@
 
     localStorage.setItem('m_app_data_version', DATA_VERSION);
 
-    const DEFAULT_ACTIVE_DEMO = {
-      'act_demo_1': {
-        userId: 'act_demo_1',
-        userName: "Shohruh Mirzayev",
-        role: 'student',
-        grade: 10,
-        letter: "A",
-        school: "98-maktab",
-        subjectName: "Matematika",
-        testTitle: "10-sinf: Matematika testi (98-maktab)",
-        testSubject: "Matematika",
-        startedAt: "19:55",
-        timestamp: Date.now() - 360000
-      },
-      'act_demo_2': {
-        userId: 'act_demo_2',
-        userName: "Sevinch Rustamova",
-        role: 'student',
-        grade: 9,
-        letter: "B",
-        school: "98-maktab",
-        subjectName: "Fizika",
-        testTitle: "9-sinf: Fizika testi (98-maktab)",
-        testSubject: "Fizika",
-        startedAt: "20:01",
-        timestamp: Date.now() - 180000
-      },
-      'act_demo_3': {
-        userId: 'act_demo_3',
-        userName: "Dilshodbek Olimov",
-        role: 'teacher',
-        grade: 12,
-        letter: "O'qituvchi",
-        school: "98-maktab",
-        subjectName: "Informatika",
-        testTitle: "O'qituvchilar Attestatsiyasi: Informatika",
-        testSubject: "Informatika",
-        startedAt: "20:04",
-        timestamp: Date.now() - 60000
-      }
-    };
+    const DEFAULT_ACTIVE_DEMO = {};
 
     let activeTestSessions = JSON.parse(localStorage.getItem('m_active_test_sessions') || 'null');
     if (!activeTestSessions || Object.keys(activeTestSessions).length === 0) {
@@ -1978,7 +1927,7 @@
       if (pId === 'home') renderHomePage();
       if (pId === 'tests') renderTestsPage();
       if (pId === 'leaderboard') renderLeaderboardPage();
-      if (pId === 'create-test') renderCreateTestPage();
+      
     }
 
     function toggleRoleFields() {
